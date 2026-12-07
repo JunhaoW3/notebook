@@ -1,7 +1,293 @@
 "use client";
 import { useMemo, useState } from "react";
-type EventItem={title:string;time:string;tone:"mint"|"peach"|"lavender"};
-const events:Record<string,EventItem[]>={"2026-12-02":[{title:"Design sync",time:"10:00 AM",tone:"mint"}],"2026-12-04":[{title:"Dinner with Maya",time:"7:30 PM",tone:"peach"}],"2026-12-08":[{title:"Product review",time:"2:00 PM",tone:"lavender"}],"2026-12-11":[{title:"Dentist appointment",time:"9:00 AM",tone:"peach"}],"2026-12-15":[{title:"Team offsite",time:"All day",tone:"mint"}],"2026-12-18":[{title:"Submit newsletter",time:"5:00 PM",tone:"lavender"}],"2026-12-22":[{title:"Holiday market",time:"6:00 PM",tone:"peach"}]};
-const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const key=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-export default function Home(){const [view,setView]=useState(new Date(2026,11,1));const [selected,setSelected]=useState("2026-12-02");const y=view.getFullYear(),m=view.getMonth();const days=useMemo(()=>{const start=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();return Array.from({length:42},(_,i)=>{const n=i-start+1;if(n<1)return{date:new Date(y,m-1,prev+n),muted:true};if(n>count)return{date:new Date(y,m+1,n-count),muted:true};return{date:new Date(y,m,n),muted:false}})},[y,m]);const selectedEvents=events[selected]??[];return <main className="calendar-app"><aside className="sidebar"><div className="brand"><span className="brand-mark">✦</span><span>Daylight</span></div><button className="new-event" onClick={()=>setSelected(key(view))}><span>＋</span> New event</button><nav className="nav-links"><a className="active" href="#calendar">▦ <span>Calendar</span></a><a href="#today">◷ <span>Today</span></a><a href="#tasks">☑ <span>Tasks</span><small>4</small></a></nav><div className="side-section"><p>My calendars</p><label><i className="dot mint-dot"/>Personal</label><label><i className="dot purple-dot"/>Work</label><label><i className="dot orange-dot"/>Birthdays</label></div><div className="sidebar-footer"><span className="avatar">AM</span><div><strong>Alex Morgan</strong><small>alex@example.com</small></div><span className="more">•••</span></div></aside><section className="calendar-shell" id="calendar"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Calendar</div><div className="top-actions"><button className="icon-button">⌕</button><button className="icon-button">♧</button><button className="help-button">?</button></div></header><div className="content"><div className="calendar-heading"><div><p className="eyebrow">YOUR SCHEDULE</p><h1>{months[m]} <em>{y}</em></h1></div><div className="calendar-controls"><button onClick={()=>setView(new Date(2026,11,1))}>Today</button><div className="arrows"><button onClick={()=>setView(new Date(y,m-1,1))}>‹</button><button onClick={()=>setView(new Date(y,m+1,1))}>›</button></div><button className="view-button">Month <span>⌄</span></button></div></div><div className="calendar-card"><div className="weekdays">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><span key={d}>{d}</span>)}</div><div className="month-grid">{days.map(({date,muted})=>{const k=key(date);return <button className={`day-cell ${muted?"muted":""} ${k===selected?"selected":""}`} key={k} onClick={()=>setSelected(k)}><span className="day-number">{date.getDate()}</span>{(events[k]??[]).map(e=><span className={`event-chip ${e.tone}`} key={e.title}><b>{e.title}</b><small>{e.time}</small></span>)}</button>})}</div></div><div className="below-grid"><div><p className="eyebrow">UP NEXT</p><h2>{selectedEvents.length?"Selected day":"A quiet day"}</h2>{selectedEvents.length?selectedEvents.map(e=><div className="selected-event" key={e.title}><span className={`event-dot ${e.tone}`}/><div><strong>{e.title}</strong><small>{e.time} · {new Date(`${selected}T12:00:00`).toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}</small></div></div>):<p className="empty-copy">Nothing scheduled. Enjoy the breathing room.</p>}</div><div className="focus-card"><span>✧</span><div><strong>Keep your focus</strong><p>You have 3 open hours this week. Protect them for the work that matters.</p></div><button>×</button></div></div></div></section></main>}
+type EventItem = {
+  title: string;
+  time: string;
+  tone: "mint" | "peach" | "lavender";
+};
+const initialEvents: Record<string, EventItem[]> = {
+  "2026-12-02": [{ title: "Design sync", time: "10:00 AM", tone: "mint" }],
+  "2026-12-04": [{ title: "Dinner with Maya", time: "7:30 PM", tone: "peach" }],
+  "2026-12-08": [
+    { title: "Product review", time: "2:00 PM", tone: "lavender" },
+  ],
+  "2026-12-11": [
+    { title: "Dentist appointment", time: "9:00 AM", tone: "peach" },
+  ],
+  "2026-12-15": [{ title: "Team offsite", time: "All day", tone: "mint" }],
+  "2026-12-18": [
+    { title: "Submit newsletter", time: "5:00 PM", tone: "lavender" },
+  ],
+  "2026-12-22": [{ title: "Holiday market", time: "6:00 PM", tone: "peach" }],
+};
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+const key = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export default function Home() {
+  const [view, setView] = useState(new Date(2026, 11, 1));
+  const [selected, setSelected] = useState("2026-12-02");
+  const [events, setEvents] = useState(initialEvents);
+  const [formDate, setFormDate] = useState<string | null>(null);
+  const [title, setTitle] = useState("");
+  const [time, setTime] = useState("9:00 AM");
+  const y = view.getFullYear(),
+    m = view.getMonth();
+  const days = useMemo(() => {
+    const start = new Date(y, m, 1).getDay(),
+      count = new Date(y, m + 1, 0).getDate(),
+      prev = new Date(y, m, 0).getDate();
+    return Array.from({ length: 42 }, (_, i) => {
+      const n = i - start + 1;
+      if (n < 1) return { date: new Date(y, m - 1, prev + n), muted: true };
+      if (n > count)
+        return { date: new Date(y, m + 1, n - count), muted: true };
+      return { date: new Date(y, m, n), muted: false };
+    });
+  }, [y, m]);
+  const openForm = (date: Date) => {
+    setSelected(key(date));
+    setFormDate(key(date));
+    setTitle("");
+    setTime("9:00 AM");
+  };
+  const saveEvent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formDate || !title.trim()) return;
+    setEvents((current) => ({
+      ...current,
+      [formDate]: [
+        ...(current[formDate] ?? []),
+        { title: title.trim(), time, tone: "lavender" },
+      ],
+    }));
+    setFormDate(null);
+  };
+  const selectedEvents = events[selected] ?? [];
+  return (
+    <main className="calendar-app">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark">✦</span>
+          <span>Daylight</span>
+        </div>
+        <button className="new-event" onClick={() => openForm(view)}>
+          <span>＋</span> New event
+        </button>
+        <nav className="nav-links">
+          <a className="active" href="#calendar">
+            ▦ <span>Calendar</span>
+          </a>
+          <a href="#today">
+            ◷ <span>Today</span>
+          </a>
+          <a href="#tasks">
+            ☑ <span>Tasks</span>
+            <small>4</small>
+          </a>
+        </nav>
+        <div className="side-section">
+          <p>My calendars</p>
+          <label>
+            <i className="dot mint-dot" />
+            Personal
+          </label>
+          <label>
+            <i className="dot purple-dot" />
+            Work
+          </label>
+          <label>
+            <i className="dot orange-dot" />
+            Birthdays
+          </label>
+        </div>
+        <div className="sidebar-footer">
+          <span className="avatar">AM</span>
+          <div>
+            <strong>Alex Morgan</strong>
+            <small>alex@example.com</small>
+          </div>
+          <span className="more">•••</span>
+        </div>
+      </aside>
+      <section className="calendar-shell" id="calendar">
+        <header className="topbar">
+          <div className="breadcrumb">
+            Workspace <span>/</span> Calendar
+          </div>
+          <div className="top-actions">
+            <button className="icon-button">⌕</button>
+            <button className="icon-button">♧</button>
+            <button className="help-button">?</button>
+          </div>
+        </header>
+        <div className="content">
+          <div className="calendar-heading">
+            <div>
+              <p className="eyebrow">YOUR SCHEDULE</p>
+              <h1>
+                {months[m]} <em>{y}</em>
+              </h1>
+            </div>
+            <div className="calendar-controls">
+              <button onClick={() => setView(new Date(2026, 11, 1))}>
+                Today
+              </button>
+              <div className="arrows">
+                <button onClick={() => setView(new Date(y, m - 1, 1))}>
+                  ‹
+                </button>
+                <button onClick={() => setView(new Date(y, m + 1, 1))}>
+                  ›
+                </button>
+              </div>
+              <button className="view-button">
+                Month <span>⌄</span>
+              </button>
+            </div>
+          </div>
+          <div className="calendar-card">
+            <div className="weekdays">
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </div>
+            <div className="month-grid">
+              {days.map(({ date, muted }) => {
+                const k = key(date);
+                return (
+                  <button
+                    className={`day-cell ${muted ? "muted" : ""} ${k === selected ? "selected" : ""}`}
+                    key={k}
+                    onClick={() => openForm(date)}
+                  >
+                    <span className="day-number">{date.getDate()}</span>
+                    {(events[k] ?? []).map((e) => (
+                      <span
+                        className={`event-chip ${e.tone}`}
+                        key={`${e.title}-${e.time}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelected(k);
+                        }}
+                      >
+                        <b>{e.title}</b>
+                        <small>{e.time}</small>
+                      </span>
+                    ))}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="below-grid">
+            <div>
+              <p className="eyebrow">UP NEXT</p>
+              <h2>{selectedEvents.length ? "Selected day" : "A quiet day"}</h2>
+              {selectedEvents.length ? (
+                selectedEvents.map((e) => (
+                  <div className="selected-event" key={`${e.title}-${e.time}`}>
+                    <span className={`event-dot ${e.tone}`} />
+                    <div>
+                      <strong>{e.title}</strong>
+                      <small>
+                        {e.time} ·{" "}
+                        {new Date(`${selected}T12:00:00`).toLocaleDateString(
+                          "en-US",
+                          { weekday: "long", month: "short", day: "numeric" },
+                        )}
+                      </small>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="empty-copy">
+                  Nothing scheduled. Enjoy the breathing room.
+                </p>
+              )}
+            </div>
+            <div className="focus-card">
+              <span>✧</span>
+              <div>
+                <strong>Keep your focus</strong>
+                <p>
+                  You have 3 open hours this week. Protect them for the work
+                  that matters.
+                </p>
+              </div>
+              <button>×</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      {formDate && (
+        <div className="modal-backdrop" onMouseDown={() => setFormDate(null)}>
+          <form
+            className="event-modal"
+            onSubmit={saveEvent}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setFormDate(null)}
+            >
+              ×
+            </button>
+            <p className="eyebrow">NEW EVENT</p>
+            <h2>
+              Add to{" "}
+              {new Date(`${formDate}T12:00:00`).toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </h2>
+            <label>
+              Event name
+              <input
+                autoFocus
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="What are you planning?"
+                required
+              />
+            </label>
+            <label>
+              Time
+              <input
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                placeholder="e.g. 3:00 PM"
+              />
+            </label>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="cancel-button"
+                onClick={() => setFormDate(null)}
+              >
+                Cancel
+              </button>
+              <button className="save-button" type="submit">
+                Save event
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </main>
+  );
+}
