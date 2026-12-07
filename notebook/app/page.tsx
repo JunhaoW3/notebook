@@ -41,6 +41,7 @@ export default function Home() {
   const [selected, setSelected] = useState("2026-12-02");
   const [events, setEvents] = useState(initialEvents);
   const [formDate, setFormDate] = useState<string | null>(null);
+  const [detailDate, setDetailDate] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("9:00 AM");
   const y = view.getFullYear(),
@@ -57,6 +58,10 @@ export default function Home() {
       return { date: new Date(y, m, n), muted: false };
     });
   }, [y, m]);
+  const openDay = (date: Date) => {
+    setSelected(key(date));
+    setDetailDate(key(date));
+  };
   const openForm = (date: Date) => {
     setSelected(key(date));
     setFormDate(key(date));
@@ -171,7 +176,7 @@ export default function Home() {
                   <button
                     className={`day-cell ${muted ? "muted" : ""} ${k === selected ? "selected" : ""}`}
                     key={k}
-                    onClick={() => openForm(date)}
+                    onClick={() => openDay(date)}
                   >
                     <span className="day-number">{date.getDate()}</span>
                     {(events[k] ?? []).map((e) => (
@@ -181,6 +186,7 @@ export default function Home() {
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelected(k);
+                          setDetailDate(k);
                         }}
                       >
                         <b>{e.title}</b>
@@ -232,6 +238,19 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {detailDate && (
+        <div className="modal-backdrop" onMouseDown={() => setDetailDate(null)}>
+          <section className="event-modal day-detail" onMouseDown={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setDetailDate(null)}>×</button>
+            <p className="eyebrow">DAY DETAILS</p>
+            <h2>{new Date(`${detailDate}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+            {(events[detailDate] ?? []).length ? (
+              <div className="detail-events">{events[detailDate].map((event) => <div className="detail-event" key={`${event.title}-${event.time}`}><span className={`event-dot ${event.tone}`} /><div><strong>{event.title}</strong><small>{event.time}</small></div></div>)}</div>
+            ) : <div className="empty-day"><span>○</span><strong>No events scheduled</strong><p>This day is wide open.</p></div>}
+            <button className="save-button" onClick={() => { setDetailDate(null); setFormDate(detailDate); setTitle(""); setTime("9:00 AM"); }}>＋ Add event</button>
+          </section>
+        </div>
+      )}
       {formDate && (
         <div className="modal-backdrop" onMouseDown={() => setFormDate(null)}>
           <form
