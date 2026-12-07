@@ -36,6 +36,13 @@ const months = [
 ];
 const key = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const timeOptions = Array.from({ length: 96 }, (_, index) => {
+  const hour24 = Math.floor(index / 4);
+  const minutes = (index % 4) * 15;
+  const period = hour24 < 12 ? "AM" : "PM";
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${String(minutes).padStart(2, "0")} ${period}`;
+});
 export default function Home() {
   const [view, setView] = useState(new Date(2026, 11, 1));
   const [selected, setSelected] = useState("2026-12-02");
@@ -43,7 +50,8 @@ export default function Home() {
   const [formDate, setFormDate] = useState<string | null>(null);
   const [detailDate, setDetailDate] = useState<string | null>(null);
   const [title, setTitle] = useState("");
-  const [time, setTime] = useState("9:00 AM");
+  const [startTime, setStartTime] = useState("9:00 AM");
+  const [endTime, setEndTime] = useState("10:00 AM");
   const y = view.getFullYear(),
     m = view.getMonth();
   const days = useMemo(() => {
@@ -66,7 +74,8 @@ export default function Home() {
     setSelected(key(date));
     setFormDate(key(date));
     setTitle("");
-    setTime("9:00 AM");
+    setStartTime("9:00 AM");
+    setEndTime("10:00 AM");
   };
   const saveEvent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +84,7 @@ export default function Home() {
       ...current,
       [formDate]: [
         ...(current[formDate] ?? []),
-        { title: title.trim(), time, tone: "lavender" },
+        { title: title.trim(), time: `${startTime} – ${endTime}`, tone: "lavender" },
       ],
     }));
     setFormDate(null);
@@ -247,7 +256,7 @@ export default function Home() {
             {(events[detailDate] ?? []).length ? (
               <div className="detail-events">{events[detailDate].map((event) => <div className="detail-event" key={`${event.title}-${event.time}`}><span className={`event-dot ${event.tone}`} /><div><strong>{event.title}</strong><small>{event.time}</small></div></div>)}</div>
             ) : <div className="empty-day"><span>○</span><strong>No events scheduled</strong><p>This day is wide open.</p></div>}
-            <button className="save-button" onClick={() => { setDetailDate(null); setFormDate(detailDate); setTitle(""); setTime("9:00 AM"); }}>＋ Add event</button>
+            <button className="save-button" onClick={() => { setDetailDate(null); setFormDate(detailDate); setTitle(""); setStartTime("9:00 AM"); setEndTime("10:00 AM"); }}>＋ Add event</button>
           </section>
         </div>
       )}
@@ -286,11 +295,23 @@ export default function Home() {
             </label>
             <label>
               Time
-              <input
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                placeholder="e.g. 3:00 PM"
-              />
+              <div className="time-fields">
+                <select
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  aria-label="Start time"
+                >
+                  {timeOptions.map((option) => <option key={`start-${option}`}>{option}</option>)}
+                </select>
+                <span>to</span>
+                <select
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  aria-label="End time"
+                >
+                  {timeOptions.map((option) => <option key={`end-${option}`}>{option}</option>)}
+                </select>
+              </div>
             </label>
             <div className="modal-actions">
               <button

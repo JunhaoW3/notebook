@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     padding:11px 12px;
                     font:inherit;
                     font-size:13px;
-                    outline:none}.modal-close{
+                    outline:none}.time-fields{display:flex;align-items:center;gap:6px}.time-fields input,.time-fields select{min-width:0;flex:1}.time-fields select{background:#fff;padding:8px 6px;font-size:12px}.time-fields span{color:#aaa5a2;font-size:11px}.modal-close{
                       position:absolute;
                       right:17px;
                       top:15px;
