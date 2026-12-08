@@ -49,6 +49,7 @@ export default function Home() {
   const [events, setEvents] = useState(initialEvents);
   const [formDate, setFormDate] = useState<string | null>(null);
   const [detailDate, setDetailDate] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ dateKey: string; eventIndex: number } | null>(null);
   const [viewMode, setViewMode] = useState("Month");
   const [title, setTitle] = useState("");
   const [startTime, setStartTime] = useState("9:00 AM");
@@ -69,6 +70,7 @@ export default function Home() {
   }, [y, m]);
   const openDay = (date: Date) => {
     setSelected(key(date));
+    setDeleteTarget(null);
   };
   const openForm = (date: Date) => {
     setSelected(key(date));
@@ -88,6 +90,16 @@ export default function Home() {
       ],
     }));
     setFormDate(null);
+  };
+  const deleteEvent = (dateKey: string, eventIndex: number) => {
+    setEvents((current) => {
+      const remaining = (current[dateKey] ?? []).filter((_, index) => index !== eventIndex);
+      const next = { ...current };
+      if (remaining.length) next[dateKey] = remaining;
+      else delete next[dateKey];
+      return next;
+    });
+    setDeleteTarget(null);
   };
   const selectedEvents = events[selected] ?? [];
   return (
@@ -175,6 +187,7 @@ export default function Home() {
                     className={`day-cell ${muted ? "muted" : ""} ${k === selected ? "selected" : ""}`}
                     key={k}
                     onClick={() => openDay(date)}
+                    style={{ position: "relative" }}
                   >
                     <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
                       <span className="day-number">{date.getDate()}</span>
@@ -195,12 +208,14 @@ export default function Home() {
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelected(k);
+                          setDeleteTarget({ dateKey: k, eventIndex: (events[k] ?? []).indexOf(e) });
                         }}
                       >
                         <b>{e.title}</b>
                         <small>{e.time}</small>
                       </span>
                     ))}
+                    {deleteTarget?.dateKey === k && <span role="button" tabIndex={0} style={{ position: "absolute", left: 8, top: 38, zIndex: 5, color: "#a45d5d", fontSize: 11, fontWeight: 700, padding: "7px 9px", borderRadius: 6, background: "#fff", border: "1px solid #f0d2d2", boxShadow: "0 5px 16px #332c3a22", whiteSpace: "nowrap" }} onClick={(event) => { event.stopPropagation(); deleteEvent(deleteTarget.dateKey, deleteTarget.eventIndex); }}>Delete event</span>}
                   </button>
                 );
               })}
@@ -256,7 +271,7 @@ export default function Home() {
             <p className="eyebrow">DAY DETAILS</p>
             <h2>{new Date(`${detailDate}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
             {(events[detailDate] ?? []).length ? (
-              <div className="detail-events">{events[detailDate].map((event) => <div className="detail-event" key={`${event.title}-${event.time}`}><span className={`event-dot ${event.tone}`} /><div><strong>{event.title}</strong><small>{event.time}</small></div></div>)}</div>
+              <div className="detail-events">{events[detailDate].map((event, index) => <div className="detail-event" key={`${event.title}-${event.time}`}><span className={`event-dot ${event.tone}`} /><div><strong>{event.title}</strong><small>{event.time}</small></div><button className="delete-event-button" onClick={() => deleteEvent(detailDate, index)}>Delete</button></div>)}</div>
             ) : <div className="empty-day"><span>○</span><strong>No events scheduled</strong><p>This day is wide open.</p></div>}
             <button className="save-button" onClick={() => { setDetailDate(null); setFormDate(detailDate); setTitle(""); setStartTime("9:00 AM"); setEndTime("10:00 AM"); }}>＋ Add event</button>
           </section>
