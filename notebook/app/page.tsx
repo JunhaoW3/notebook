@@ -49,6 +49,7 @@ export default function Home() {
   const [events, setEvents] = useState(initialEvents);
   const [formDate, setFormDate] = useState<string | null>(null);
   const [detailDate, setDetailDate] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState("Month");
   const [title, setTitle] = useState("");
   const [startTime, setStartTime] = useState("9:00 AM");
   const [endTime, setEndTime] = useState("10:00 AM");
@@ -68,7 +69,6 @@ export default function Home() {
   }, [y, m]);
   const openDay = (date: Date) => {
     setSelected(key(date));
-    setDetailDate(key(date));
   };
   const openForm = (date: Date) => {
     setSelected(key(date));
@@ -127,24 +127,11 @@ export default function Home() {
             Birthdays
           </label>
         </div>
-        <div className="sidebar-footer">
-          <span className="avatar">AM</span>
-          <div>
-            <strong>Alex Morgan</strong>
-            <small>alex@example.com</small>
-          </div>
-          <span className="more">•••</span>
-        </div>
       </aside>
       <section className="calendar-shell" id="calendar">
         <header className="topbar">
           <div className="breadcrumb">
             Workspace <span>/</span> Calendar
-          </div>
-          <div className="top-actions">
-            <button className="icon-button">⌕</button>
-            <button className="icon-button">♧</button>
-            <button className="help-button">?</button>
           </div>
         </header>
         <div className="content">
@@ -167,9 +154,11 @@ export default function Home() {
                   ›
                 </button>
               </div>
-              <button className="view-button">
-                Month <span>⌄</span>
-              </button>
+              <select className="view-button" value={viewMode} onChange={(e) => setViewMode(e.target.value)} aria-label="Calendar view">
+                <option>Month</option>
+                <option>Week</option>
+                <option>Day</option>
+              </select>
             </div>
           </div>
           <div className="calendar-card">
@@ -187,7 +176,18 @@ export default function Home() {
                     key={k}
                     onClick={() => openDay(date)}
                   >
-                    <span className="day-number">{date.getDate()}</span>
+                    <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
+                      <span className="day-number">{date.getDate()}</span>
+                      {k === selected && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          style={{ color: "#6e5aaa", fontSize: 11, fontWeight: 700, padding: "4px 5px", borderRadius: 5, background: "#f0ecfb", whiteSpace: "nowrap" }}
+                          onClick={(event) => { event.stopPropagation(); setFormDate(k); setTitle(""); setStartTime("9:00 AM"); setEndTime("10:00 AM"); }}
+                          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); setFormDate(k); } }}
+                        >＋ Event</span>
+                      )}
+                    </span>
                     {(events[k] ?? []).map((e) => (
                       <span
                         className={`event-chip ${e.tone}`}
@@ -195,7 +195,6 @@ export default function Home() {
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelected(k);
-                          setDetailDate(k);
                         }}
                       >
                         <b>{e.title}</b>
@@ -210,7 +209,10 @@ export default function Home() {
           <div className="below-grid">
             <div>
               <p className="eyebrow">UP NEXT</p>
-              <h2>{selectedEvents.length ? "Selected day" : "A quiet day"}</h2>
+              <div className="selected-date-heading" style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <h2>{new Date(`${selected}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</h2>
+                <button className="add-inline-button" style={{ border: "1px solid #e8e4df", borderRadius: 7, background: "white", color: "#6e5aaa", padding: "8px 11px", fontSize: 12 }} onClick={() => { setFormDate(selected); setTitle(""); setStartTime("9:00 AM"); setEndTime("10:00 AM"); }}>＋ Add event</button>
+              </div>
               {selectedEvents.length ? (
                 selectedEvents.map((e) => (
                   <div className="selected-event" key={`${e.title}-${e.time}`}>
