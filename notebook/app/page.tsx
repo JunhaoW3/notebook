@@ -197,7 +197,7 @@ export default function Home() {
                     style={{ position: "relative" }}
                   >
                     <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 4 }}>
-                      <span className="day-number">{date.getDate()}</span>
+                      <span className="day-number" style={k === key(new Date()) ? { border: "2px solid #6e5aaa", color: "black", fontWeight: 700 } : undefined}>{date.getDate()}</span>
                       {k === selected && (
                         <span
                           role="button"
