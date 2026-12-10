@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                         display:flex;
                         justify-content:flex-end;
                         gap:9px;
-                        margin-top:25px}.cancel-button,.save-button{
+                        margin-top:25px}.category-button,.save-button{
                           border:1px solid #e8e4df;
                           border-radius:7px;
                           padding:10px 14px;

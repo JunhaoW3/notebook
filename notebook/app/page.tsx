@@ -4,6 +4,7 @@ type EventItem = {
   title: string;
   time: string;
   tone: "mint" | "peach" | "lavender";
+  category?: "Personal" | "Work" | "Birthdays";
 };
 const initialEvents: Record<string, EventItem[]> = {
   "2026-12-02": [{ title: "Design sync", time: "10:00 AM", tone: "mint" }],
@@ -55,6 +56,7 @@ export default function Home() {
   const [title, setTitle] = useState("");
   const [startTime, setStartTime] = useState("9:00 AM");
   const [endTime, setEndTime] = useState("10:00 AM");
+  const [category, setCategory] = useState<"Personal" | "Work" | "Birthdays">("Personal");
   const y = view.getFullYear(),
     m = view.getMonth();
   const days = useMemo(() => {
@@ -79,6 +81,7 @@ export default function Home() {
     setTitle("");
     setStartTime("9:00 AM");
     setEndTime("10:00 AM");
+    setCategory("Personal");
   };
   const saveEvent = (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +90,7 @@ export default function Home() {
       ...current,
       [formDate]: [
         ...(current[formDate] ?? []),
-        { title: title.trim(), time: `${startTime} – ${endTime}`, tone: "lavender" },
+        { title: title.trim(), time: `${startTime} – ${endTime}`, tone: category === "Personal" ? "mint" : category === "Work" ? "lavender" : "peach", category },
       ],
     }));
     setFormDate(null);
@@ -335,13 +338,11 @@ export default function Home() {
               </div>
             </label>
             <div className="modal-actions">
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={() => setFormDate(null)}
-              >
-                Cancel
-              </button>
+              <select className="category-button" style={{ marginRight: "auto" }} value={category} onChange={(e) => setCategory(e.target.value as "Personal" | "Work" | "Birthdays")} aria-label="Event category">
+                <option>Personal</option>
+                <option>Work</option>
+                <option>Birthdays</option>
+              </select>
               <button className="save-button" type="submit">
                 Save event
               </button>
