@@ -11,7 +11,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <style>
-          {`.modal-backdrop{
+          {`.dark-mode{background:#17151b;color:#f1edf5}.dark-mode .sidebar,.dark-mode .topbar{background:#211e27;border-color:#393440}.dark-mode .calendar-shell{background:#17151b}.dark-mode .calendar-card,.dark-mode .day-cell,.dark-mode .calendar-controls button,.dark-mode .view-button{background:#24212b;color:#f1edf5;border-color:#3b3644}.dark-mode .day-cell.muted{background:#1e1b24}.dark-mode .day-number{color:#d9d1df}.dark-mode .muted .day-number{color:#766d7e}.dark-mode .weekdays{border-color:#3b3644}.dark-mode .weekdays span,.dark-mode .breadcrumb,.dark-mode .eyebrow,.dark-mode .side-section,.dark-mode .selected-event small,.dark-mode .empty-copy{color:#a79eae}.dark-mode .nav-links a{color:#b6adbc}.dark-mode .nav-links a.active{background:#39304e;color:#fff}.dark-mode .selected-date-heading h2,.dark-mode .calendar-heading h1{color:#f1edf5}.dark-mode .calendar-heading h1 em{color:#847b8a}.dark-mode .focus-card{background:#302a43}.dark-mode .theme-toggle{background:#39304e;color:#fff;border-color:#5a4b77}.dark-mode .event-modal{background:#24212b;color:#f1edf5}.dark-mode .event-modal input,.dark-mode .event-modal select{background:#2b2733;color:#f1edf5;border-color:#4a4354}.modal-backdrop{
             position:fixed;
             inset:0;
             background:#27232666;

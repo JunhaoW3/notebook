@@ -51,6 +51,7 @@ export default function Home() {
   const [detailDate, setDetailDate] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ dateKey: string; eventIndex: number } | null>(null);
   const [viewMode, setViewMode] = useState("Month");
+  const [darkMode, setDarkMode] = useState(false);
   const [title, setTitle] = useState("");
   const [startTime, setStartTime] = useState("9:00 AM");
   const [endTime, setEndTime] = useState("10:00 AM");
@@ -103,7 +104,7 @@ export default function Home() {
   };
   const selectedEvents = events[selected] ?? [];
   return (
-    <main className="calendar-app">
+    <main className={`calendar-app ${darkMode ? "dark-mode" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark">✦</span>
@@ -145,6 +146,9 @@ export default function Home() {
           <div className="breadcrumb">
             Workspace <span>/</span> Calendar
           </div>
+          <button className="theme-toggle" style={{ border: "1px solid #e8e4df", borderRadius: "50%", background: "transparent", color: "#6e5aaa", width: 30, height: 30, padding: 0 }} onClick={() => setDarkMode((current) => !current)} aria-label="Toggle dark mode">
+            {darkMode ? "☀" : "☾"}
+          </button>
         </header>
         <div className="content">
           <div className="calendar-heading">
